@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/swamp-lab-issues",
+  "version": "2026.12.22.1",
+  "reviewedAt": "2026-12-22T17:11:32Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Carried from round 1: No credential field; the existing swamp login is used by swamp itself. Only username is taken from whoami. The email was not found in the data or output of real runs."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Carried from round 1: The method logs nothing, so nothing leaks. Low C2: no info lines on entry and completion, which the guide asks for. Left on purpose."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Judged again. A refused login is now told by its code even with text after the JSON, and a temporary refusal is not taken for a missing login; both are tested, and round 1's code fails the new test. With the Lab out of reach the method throws a plain sentence. C6 settled."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "Judged again. 59 of 59 pass. Taking out the signal that stops the child now fails a test, as do swapping the notice's about value and undoing the login change. C1 settled."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Carried from round 1: Read-only; one write at the end, so an interrupted run leaves no partial result. Unreadable issues are still listed."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "Judged again. Real whoami, search and get output still parses. A cut search is reported by a notice with about may-be-cut, which a reader can test without matching the sentence; taken as the equivalent of a truncated field. C3 settled."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "Judged again. The limit is 7 s: with the Lab out of reach the method ended after 7.0 s and no swamp child was left. At most 6 lookups at once, timer cleared. C4 settled in the method; the whole recipe was not timed again."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "Judged again. The README now installs the extension before creating the model instance, and gives 7 seconds as the code does. The changes add no personal name, home path or credential. C5 settled."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Judged again. Notices gain a required about, one of signed-out or may-be-cut, and both notices write it. z.object without passthrough; results of real runs match the schema."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Carried from round 1: The one resource has lifetime infinite and garbageCollection 20, as planned."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Carried from round 1: One read-only method; no managed resource."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "Carried from round 1: No mutating method."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Carried from round 1: One spec and one instance, result, written once per run."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "Carried from round 1: The method reads no stored data back."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "Judged again, since the stored notice gained a required field: first version, never published, so no stored data to upgrade."
+    }
+  ]
+}
