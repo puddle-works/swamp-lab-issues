@@ -1,14 +1,50 @@
-# Recipe wanted: can you check the samp issues I've rasied today?
+# Swamp Lab issues raised today
 
 List the swamp.club Lab issues the logged-in swamp user raised today, each with its number, title, type, status, assignees and comment count, without calling a model.
 
 ## For the user
 
-Your builder will give you a one-line command to run it. It asks for the values below.
+Ask in Claude Code, where puddlerouter and its recipes are installed:
 
-It needs nothing from you.
+> check the swamp issues I raised today
 
-**You get:** One line for each Lab issue the logged-in user raised today (local date): number, title, type, status, assignees and comment count without the Lab's automatic comments. Extra lines say when swamp is not logged in, when the search may have been cut short, or when an issue could not be read in full. No issues today gives an empty list, which the recipe answers with "You have raised no swamp issues today."
+It needs nothing else from you. "Can you check the swamp issues I've raised
+today?" works too, and so do the misspellings it was first asked for with.
+
+**You get** one line for each issue, newest first:
+
+```text
+#101 Search drops the last page: bug, open, unassigned, no comments
+#99 Add a date filter: feature, triaged, assigned to alice and bob, 2 comments
+```
+
+If you raised none, the answer is "You have raised no swamp issues today."
+
+### What to know about the answer
+
+- **Today** is the date on the computer that answers, from midnight there.
+- It covers issues filed against swamp, an extension or the platform.
+- **Comments** are the ones people wrote. The Lab's own automatic comments are
+  not counted.
+- The Lab's search returns only its newest 200 issues, from everybody. When all
+  of them are from today, the answer says that some of yours may be missing.
+- An issue whose details can't be read is still listed, and its line says so.
+- If your swamp login is missing or no longer accepted, the answer says to run
+  `swamp auth login`. With no login at all, swamp starts nothing, so this can't
+  answer either: swamp itself then asks you to sign in.
+- When swamp.club can't be reached within 8 seconds the run fails and says so.
+  It never says that you raised no issues without having looked.
+- Security reports are listed only if the Lab's search returns them, which has
+  not been tried.
+- Issues you filed under an earlier username are not found.
+
+### What it stores and what it can do
+
+It runs only `swamp auth whoami`, `swamp issue search` and `swamp issue get`,
+which change nothing, with the login swamp already has. It calls no model. The
+lines of the answer, their values and links are stored in the data of the swamp
+repo it runs in. The email address `swamp auth whoami` prints, and the text of
+issues and comments, are not stored or shown.
 
 ## For the builder
 
@@ -22,7 +58,10 @@ Spec: [where it was agreed](http://127.0.0.1:3002/requests/b203f858-b8c9-4ab2-a7
   `workflows/workflow-swamp-lab-issues.yaml`
 - Delivery method: `packaged_script`
 
-Create the model instance the workflow runs:
+The `swamp` command must be on the `PATH` of whatever runs this. There are no
+settings.
+
+Create the model instance the workflow and the recipe run:
 
 ```bash
 swamp model create @puddleworks/swamp-lab-issues swamp-lab-issues-model
@@ -34,12 +73,20 @@ Run it:
 swamp workflow run @puddleworks/swamp-lab-issues
 ```
 
+For puddlerouter to answer without asking first, add the method to `reads:` in
+its `puddlerouter.yaml`:
+
+```yaml
+reads:
+  - "@puddleworks/swamp-lab-issues run"
+```
+
 Test it:
 
 ```bash
 DENO=$(swamp doctor extensions --json | jq -r '.denoPath')
 $DENO check extensions/models/swamp_lab_issues.ts
-$DENO test extensions/models/swamp_lab_issues_test.ts
+$DENO test --allow-read --allow-run=sh extensions/models/
 ```
 
 CI (`.github/workflows/ci.yml`) runs the tests and a publish dry run. The

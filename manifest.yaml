@@ -4,9 +4,10 @@ version: "2026.12.22.1"
 description: "List the swamp.club Lab issues the logged-in swamp user raised today, each with its number, title, type, status, assignees and comment count, without calling a model."
 repository: "https://github.com/puddle-works/swamp-lab-issues"
 license: MIT
-visibility: private
+visibility: public
 labels:
   - puddlerouter-recipe
+  - effects-read
 additionalFiles:
   - README.md
   - LICENSE
