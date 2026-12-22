@@ -1,0 +1,112 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "b203f858-b8c9-4ab2-a76c-f3bb9657d479",
+    "title": "Recipe wanted: can you check the samp issues I've rasied today?",
+    "initialDescription": "can you check the samp issues I've rasied today?\n\npuddlerouter routed this turn deterministic, but no built-in recipe or\nallowlisted extension could answer it.\nSearched for: check samp issues rasied\nFound: @webframp/snyk/issues, @swamp/gcp/checks, @swamp/cloudflare/leaked-credential-checks\nLogged by puddlerouter (puddlerouter:9aaaf51db88c776c).\nMoved from https://github.com/puddle-works/puddleworks-apps/issues/103.",
+    "currentProcess": "",
+    "url": "http://127.0.0.1:3002/requests/b203f858-b8c9-4ab2-a76c-f3bb9657d479"
+  },
+  "specification": {
+    "version": 2,
+    "problemStatement": "After filing issues against swamp with swamp issue bug or swamp issue feature, I check on them by hand: swamp issue search, then swamp issue get for each one, to see whether anyone has replied or changed its status.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/swamp-lab-issues, that lists the swamp.club Lab issues I raised today with each one's type, status, assignees and comment count. A recipe answers \"can you check the samp issues I've rasied today?\" without calling a model.",
+    "scope": {
+      "in": [
+        "Issues in the swamp.club Lab whose author is the logged-in swamp user and that were created today (local date)",
+        "For each: number, title, type, status, assignees and comment count, read with swamp issue search and swamp issue get",
+        "Issues filed against swamp itself, against an extension, and against the platform source, all found by one swamp issue search with no source filter"
+      ],
+      "out": [
+        "Filing, editing, commenting on or closing issues",
+        "GitHub issues (request #85 covers filing and fix-status on GitHub)",
+        "Issues raised on other days"
+      ]
+    },
+    "constraints": [
+      "Read-only: it changes nothing but its own swamp data",
+      "Answered without calling any model",
+      "Uses the existing swamp login; no credential value is ever recorded",
+      "The email address that swamp auth whoami returns is never stored or shown"
+    ],
+    "assumptions": [
+      "The machine is logged in to swamp.club with swamp auth login as me",
+      "Today is the local date of the computer the answer is made on; the Lab gives times in UTC",
+      "When there is no swamp login at all, swamp refuses every command before this extension starts; swamp then asks for swamp auth login itself, and puddlerouter passes the question to Claude",
+      "The comment count leaves out the comments the Lab adds automatically (author system), so that it shows whether anyone has replied",
+      "swamp issue search may not return security reports; they are listed only if it does"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "Asked \"can you check the samp issues I've rasied today?\", it answers each Lab issue I raised today with its number, title, type, status, assignees and comment count, where the count leaves out the comments the Lab adds automatically"
+      },
+      {
+        "id": "AC2",
+        "text": "Asked \"check the swamp issues I raised today\", it gives the same list"
+      },
+      {
+        "id": "AC3",
+        "text": "Issues raised by other people or on earlier days are never listed"
+      },
+      {
+        "id": "AC4",
+        "text": "When I raised no issues today, the answer is \"You have raised no swamp issues today.\""
+      },
+      {
+        "id": "AC5",
+        "text": "When swamp still starts but reports that the login is missing or no longer accepted, the answer says swamp is not logged in and to run swamp auth login, instead of an error trace"
+      },
+      {
+        "id": "AC6",
+        "text": "When the search may have left out issues from today, because it returns at most the newest 200 Lab issues and all of them are from today, the answer says that some may be missing, and never says that no issues were raised"
+      },
+      {
+        "id": "AC7",
+        "text": "When one issue cannot be read with swamp issue get, it is still listed from the search, saying that its assignees and comments could not be read"
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "can you check the samp issues I've rasied today?",
+          "answer": "Each swamp.club Lab issue you raised today with its number, title, type, status, assignees and comment count."
+        },
+        {
+          "phrase": "check the swamp issues I raised today",
+          "answer": "The same list of today's swamp issues and their state."
+        }
+      ],
+      "pieces": [],
+      "whenEmpty": "You have raised no swamp issues today.",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "read",
+      "changes": []
+    },
+    "changeSummary": "Say what the extension can answer when swamp is not logged in, leave the Lab's automatic comments out of the comment count, and say when the list may be incomplete."
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "owner",
+      "email": ""
+    },
+    "agreedAt": "2026-12-22T16:42:45.900Z",
+    "specHash": "ddb0911b11f19d2105c0986c05a5e8cc05f5d059a9031629b8b1b0f4fd1b0c3d"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "owner",
+      "email": ""
+    },
+    {
+      "role": "observer",
+      "name": "Intake Bot",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-22T16:42:47.789Z"
+}

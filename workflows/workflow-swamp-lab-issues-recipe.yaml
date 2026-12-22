@@ -1,0 +1,30 @@
+id: b3de87bb-44c6-4037-8953-104377c40833
+name: "@puddleworks/swamp-lab-issues-recipe"
+description: "Answer the phrases agreed for swamp-lab-issues."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"swamp-lab-issues","extension":"@puddleworks/swamp-lab-issues","pattern":"^(?:can you check the samp issues I''ve rasied today|check the swamp issues I raised today)(?: ?[?.!]+)?$","dataName":"result","inputs":{},"each":{"path":"items","line":"{TODO_field_of_each_item}"},"template":"One line for each Lab issue the logged-in user raised today (local date): number, title, type, status, assignees and comment count without the Lab''s automatic comments. Extra lines say when swamp is not logged in, when the search may have been cut short, or when an issue could not be read in full. No issues today gives an empty list, which the recipe answers with \"You have raised no swamp issues today.\"\n{lines}","empty":"You have raised no swamp issues today.","source":{"url":"http://127.0.0.1:3002/requests/b203f858-b8c9-4ab2-a76c-f3bb9657d479","version":2}}'
+
+inputs:
+  type: object
+  properties: {}
+  required: []
+
+jobs:
+  - name: main
+    description: "Run swamp-lab-issues once for a phrase agreed for it."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "One line for each Lab issue the logged-in user raised today (local date): number, title, type, status, assignees and comment count without the Lab's automatic comments. Extra lines say when swamp is not logged in, when the search may have been cut short, or when an issue could not be read in full. No issues today gives an empty list, which the recipe answers with \"You have raised no swamp issues today.\""
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: swamp-lab-issues-model
+          methodName: run
+          inputs: {}

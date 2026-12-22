@@ -1,0 +1,30 @@
+id: 22c596e7-b361-4a5d-97de-dcb0537e9e5b
+name: "@puddleworks/swamp-lab-issues"
+description: "List the swamp.club Lab issues the logged-in swamp user raised today, each with its number, title, type, status, assignees and comment count, without calling a model."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties: {}
+  required: []
+
+jobs:
+  - name: main
+    description: "Run swamp-lab-issues once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "One line for each Lab issue the logged-in user raised today (local date): number, title, type, status, assignees and comment count without the Lab's automatic comments. Extra lines say when swamp is not logged in, when the search may have been cut short, or when an issue could not be read in full. No issues today gives an empty list, which the recipe answers with \"You have raised no swamp issues today.\""
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: swamp-lab-issues-model
+          methodName: run
+          inputs: {}
