@@ -1,0 +1,64 @@
+{
+  "criteria": [
+    {
+      "id": "AC1",
+      "tests": [
+        "AC1: each issue raised today has its number, title, type, status, assignees and comment count",
+        "AC1: comments the Lab adds itself are left out of the count",
+        "AC1: the recipe answers the first agreed phrase",
+        "AC1 and AC6: more than 20 issues and the notice are all shown"
+      ]
+    },
+    {
+      "id": "AC2",
+      "tests": [
+        "AC2: the recipe answers the second agreed phrase the same way"
+      ]
+    },
+    {
+      "id": "AC3",
+      "tests": [
+        "AC3: other people's issues are never listed, nor looked up",
+        "AC3: today starts at midnight in Europe/London",
+        "AC3: today starts at midnight in America/Los_Angeles",
+        "AC3: today starts at midnight in Asia/Kolkata"
+      ]
+    },
+    {
+      "id": "AC4",
+      "tests": [
+        "AC4: no issues today gives no items",
+        "AC4: with no issues the answer is the agreed sentence"
+      ]
+    },
+    {
+      "id": "AC5",
+      "tests": [
+        "AC5: not logged in is said in words, and nothing more is looked up",
+        "AC5: swamp's message for no login means not logged in",
+        "AC5: swamp's message for only a cached identity means not logged in",
+        "AC5: swamp's message for a refused key means not logged in",
+        "AC5: swamp's message for a revoked key, from any other command means not logged in"
+      ]
+    },
+    {
+      "id": "AC6",
+      "tests": [
+        "AC6: a search that may be cut short is said after the list",
+        "AC6: a search that may be cut short never means no issues",
+        "AC6: nothing is said when the search reaches yesterday, or the Lab holds no more",
+        "AC1 and AC6: more than 20 issues and the notice are all shown"
+      ]
+    },
+    {
+      "id": "AC7",
+      "tests": [
+        "AC7: an issue whose details fail is still listed",
+        "AC7: an issue whose details never answers is still listed",
+        "AC7: an issue whose details is not JSON is still listed",
+        "AC7: an issue whose details has another shape is still listed",
+        "AC7: an issue whose details is about another issue is still listed"
+      ]
+    }
+  ]
+}

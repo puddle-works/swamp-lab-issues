@@ -28,6 +28,7 @@ for (const [name, text] of Object.entries(SIGNED_OUT)) {
   Deno.test(`AC5: swamp's message for ${name} means not logged in`, () => {
     assertEquals(signedOut(text), true);
     assertEquals(signedOut(`a line before it\n${text}`), true);
+    assertEquals(signedOut(`${text}\na line after it`), true);
   });
 }
 
@@ -39,6 +40,7 @@ Deno.test("other failures are not taken for a missing login", () => {
       `{"error": "Issue #999999 not found."}`,
       `{"error": "Could not connect to https://swamp-club.com after 6 attempts over 33s: fetch failed"}`,
       `{"error": "Try again later. Run 'swamp auth login' if it lasts.", "code": "auth_gate_blocked", "temporary": true}`,
+      `{"error": "Try later. Run \`swamp auth login\` to sign in again.", "code": "auth_gate_blocked", "temporary": true}\na line after it`,
       `{"error": "Rate limited. Sign in with 'swamp auth login' for more."}`,
     ]
   ) assertEquals(signedOut(text), false, text);
@@ -89,6 +91,25 @@ Deno.test("a command still running when time is up is stopped", async () => {
     { ok: false, why: "timeout" },
   );
   assert(Date.now() - started < 5000);
+});
+
+Deno.test("a stopped command does nothing more", async () => {
+  const sh = swampCli("sh");
+  const say = async (script: string) => {
+    const reply = await sh(["-c", script], never);
+    return reply.ok ? reply.stdout.trim() : reply.why;
+  };
+  const file = await say("mktemp -u");
+  const late = ["-c", `sleep 1; echo late > "${file}"`];
+  const look = `if [ -e "${file}" ]; then rm "${file}"; echo late; fi`;
+
+  await sh(late, AbortSignal.timeout(100));
+  await new Promise((r) => setTimeout(r, 1500));
+  assertEquals(await say(look), "");
+
+  // Left alone, the same command does write the file.
+  await sh(late, never);
+  assertEquals(await say(look), "late");
 });
 
 Deno.test("nothing is started once time is up", async () => {

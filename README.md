@@ -32,7 +32,7 @@ If you raised none, the answer is "You have raised no swamp issues today."
 - If your swamp login is missing or no longer accepted, the answer says to run
   `swamp auth login`. With no login at all, swamp starts nothing, so this can't
   answer either: swamp itself then asks you to sign in.
-- When swamp.club can't be reached within 8 seconds the run fails and says so.
+- When swamp.club can't be reached within 7 seconds the run fails and says so.
   It never says that you raised no issues without having looked.
 - Security reports are listed only if the Lab's search returns them, which has
   not been tried.
@@ -61,9 +61,11 @@ Spec: [where it was agreed](http://127.0.0.1:3002/requests/b203f858-b8c9-4ab2-a7
 The `swamp` command must be on the `PATH` of whatever runs this. There are no
 settings.
 
-Create the model instance the workflow and the recipe run:
+Install it in the swamp repo puddlerouter runs in, and create the model instance
+the workflow and the recipe run:
 
 ```bash
+swamp extension pull @puddleworks/swamp-lab-issues
 swamp model create @puddleworks/swamp-lab-issues swamp-lab-issues-model
 ```
 

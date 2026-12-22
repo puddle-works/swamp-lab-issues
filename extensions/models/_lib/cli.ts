@@ -16,15 +16,13 @@ export type Swamp = (args: string[], signal: AbortSignal) => Promise<Reply>;
 /**
  * Whether what swamp printed says that its login is missing or refused.
  *
- * Any command can be refused with a code. `swamp auth whoami` has no code, only
- * a sentence, and its sentences for this share the words looked for here.
+ * Any command can be refused with a code, which can also be for a while only.
+ * `swamp auth whoami` has no code, only a sentence, and its sentences for this
+ * share the words looked for here.
  */
 export function signedOut(stderr: string): boolean {
-  try {
-    const { code, temporary } = JSON.parse(stderr.slice(stderr.indexOf("{")));
-    if (code === "auth_gate_blocked") return temporary !== true;
-  } catch {
-    // Not JSON: the words decide.
+  if (/"code":\s*"auth_gate_blocked"/.test(stderr)) {
+    return !/"temporary":\s*true/.test(stderr);
   }
   return stderr.includes("Run 'swamp auth login' to ");
 }

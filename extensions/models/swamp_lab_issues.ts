@@ -53,7 +53,12 @@ export const ItemSchema = z.discriminatedUnion("kind", [
     /** The line that is shown. */
     text: z.string(),
   }),
-  z.object({ kind: z.literal("notice"), text: z.string() }),
+  z.object({
+    kind: z.literal("notice"),
+    /** No login, or issues from today that the search may have left out. */
+    about: z.enum(["signed-out", "may-be-cut"]),
+    text: z.string(),
+  }),
 ]);
 /** One line of the answer, with the values it was made from. */
 export type Item = z.infer<typeof ItemSchema>;
@@ -76,14 +81,16 @@ export const ResultSchema = z.object({
 export type Result = z.infer<typeof ResultSchema>;
 
 /** What the run stops at, so that a recipe answers before the router gives up. */
-const LIMIT_MS = 8000;
+const LIMIT_MS = 7000;
 
 const NOT_LOGGED_IN: Item = {
   kind: "notice",
+  about: "signed-out",
   text: "swamp is not logged in. Run swamp auth login, then ask again.",
 };
 const MAY_BE_CUT: Item = {
   kind: "notice",
+  about: "may-be-cut",
   text:
     `The Lab returns only its newest ${SEARCH_LIMIT} issues, and all of them are from today, so some of yours may be missing.`,
 };

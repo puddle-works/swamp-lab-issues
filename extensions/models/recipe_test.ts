@@ -79,7 +79,11 @@ Deno.test("AC1 and AC6: more than 20 issues and the notice are all shown", () =>
     url: "",
     text: `#${i} {lines} $&`,
   }));
-  items.push({ kind: "notice", text: "some may be missing" });
+  items.push({
+    kind: "notice",
+    about: "may-be-cut",
+    text: "some may be missing",
+  });
   assertEquals(
     shown({ items, answer: answerOf(items) }),
     items.map((i) => i.text).join("\n"),

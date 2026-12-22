@@ -117,7 +117,7 @@ settings above do not name.
 - `extensions/models/_lib/cli.ts` runs swamp; `_lib/lab.ts` holds the only three
   commands it runs and the only fields it takes from them. Don't take the email
   from `auth whoami`, or the text of issues and comments.
-- The method stops after 8 s, since a recipe should answer in 10 s and swamp
+- The method stops after 7 s, since a recipe should answer in 10 s and swamp
   itself retries for longer than that.
 - The recipe shows `answer`, one entry with every line, not `items`: the recipe
   engine shows only the first 20 entries of a list.

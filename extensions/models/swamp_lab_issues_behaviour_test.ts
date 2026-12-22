@@ -233,7 +233,11 @@ Deno.test("AC5: not logged in is said in words, and nothing more is looked up", 
     ] as Record<string, Reply | "hang">[]
   ) {
     const { swamp, calls } = lab([{ number: 101 }, OLDER], over);
-    assertEquals(await ask(swamp), [{ kind: "notice", text: NOT_LOGGED_IN }]);
+    assertEquals(await ask(swamp), [{
+      kind: "notice",
+      about: "signed-out",
+      text: NOT_LOGGED_IN,
+    }]);
     assertEquals(calls, [WHOAMI, SEARCH]);
   }
 });
@@ -256,7 +260,11 @@ Deno.test("AC6: a search that may be cut short is said after the list", async ()
 
 Deno.test("AC6: a search that may be cut short never means no issues", async () => {
   const { swamp } = lab(crowd(() => "bob"));
-  assertEquals(await ask(swamp), [{ kind: "notice", text: CUT }]);
+  assertEquals(await ask(swamp), [{
+    kind: "notice",
+    about: "may-be-cut",
+    text: CUT,
+  }]);
 });
 
 Deno.test("AC6: nothing is said when the search reaches yesterday, or the Lab holds no more", async () => {
