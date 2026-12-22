@@ -3,34 +3,43 @@ import { notStarted, signedOut, swampCli } from "./cli.ts";
 
 const never = new AbortController().signal;
 
-/** What swamp printed for each kind of missing or refused login. */
-const SIGNED_OUT = {
-  "no login": `{
+/** Whether `text`, which swamp printed, is taken for a missing login. */
+function assertSignedOut(text: string) {
+  assertEquals(signedOut(text), true);
+  assertEquals(signedOut(`a line before it\n${text}`), true);
+  assertEquals(signedOut(`${text}\na line after it`), true);
+}
+
+// What swamp printed for each kind of missing or refused login.
+Deno.test("AC5: swamp's message for no login means not logged in", () => {
+  assertSignedOut(`{
   "error": "Not authenticated. Run 'swamp auth login' to sign in."
 }
-`,
-  "only a cached identity":
+`);
+});
+
+Deno.test("AC5: swamp's message for only a cached identity means not logged in", () => {
+  assertSignedOut(
     `{"error": "Not authenticated. auth.json holds identity cached from an earlier SWAMP_API_KEY session but no login key. Run 'swamp auth login' to sign in."}`,
-  "a refused key": `{
+  );
+});
+
+Deno.test("AC5: swamp's message for a refused key means not logged in", () => {
+  assertSignedOut(`{
   "error": "Stored API key is no longer valid. Run 'swamp auth login' to re-authenticate."
 }
-`,
-  "a revoked key, from any other command": `{
+`);
+});
+
+Deno.test("AC5: swamp's message for a revoked key, from any other command means not logged in", () => {
+  assertSignedOut(`{
   "error": "Your swamp-club.com credentials have been revoked.\\n\\n  This can happen if your API key was deleted or your account was\\n  suspended.\\n\\n  Run \`swamp auth login\` to sign in again.",
   "code": "auth_gate_blocked",
   "reason": { "kind": "revoked" },
   "temporary": false
 }
-`,
-};
-
-for (const [name, text] of Object.entries(SIGNED_OUT)) {
-  Deno.test(`AC5: swamp's message for ${name} means not logged in`, () => {
-    assertEquals(signedOut(text), true);
-    assertEquals(signedOut(`a line before it\n${text}`), true);
-    assertEquals(signedOut(`${text}\na line after it`), true);
-  });
-}
+`);
+});
 
 Deno.test("other failures are not taken for a missing login", () => {
   for (

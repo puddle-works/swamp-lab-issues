@@ -181,37 +181,44 @@ Deno.test("AC3: other people's issues are never listed, nor looked up", async ()
   assertEquals(calls, [WHOAMI, SEARCH, "issue get 101 --json"]);
 });
 
-for (
-  const [timeZone, now, today, yesterday] of [
-    [
-      "Europe/London",
-      "2026-07-15T09:00:00Z",
-      "2026-07-14T23:00:00Z",
-      "2026-07-14T22:59:59Z",
-    ],
-    [
-      "America/Los_Angeles",
-      "2026-12-23T02:00:00Z",
-      "2026-12-22T08:00:00Z",
-      "2026-12-22T07:59:59Z",
-    ],
-    [
-      "Asia/Kolkata",
-      "2026-12-21T20:00:00Z",
-      "2026-12-21T18:30:00Z",
-      "2026-12-21T18:29:59Z",
-    ],
-  ]
+/** Only the first of two issues raised a second apart is from today. */
+async function assertMidnight(
+  timeZone: string,
+  now: string,
+  today: string,
+  yesterday: string,
 ) {
-  Deno.test(`AC3: today starts at midnight in ${timeZone}`, async () => {
-    const { swamp } = lab([
-      { number: 101, createdAt: today },
-      { number: 100, createdAt: yesterday },
-    ]);
-    const items = await ask(swamp, { now: new Date(now), timeZone });
-    assertEquals(items.map((i) => i.kind === "issue" && i.number), [101]);
-  });
+  const { swamp } = lab([
+    { number: 101, createdAt: today },
+    { number: 100, createdAt: yesterday },
+  ]);
+  const items = await ask(swamp, { now: new Date(now), timeZone });
+  assertEquals(items.map((i) => i.kind === "issue" && i.number), [101]);
 }
+
+Deno.test("AC3: today starts at midnight in Europe/London", () =>
+  assertMidnight(
+    "Europe/London",
+    "2026-07-15T09:00:00Z",
+    "2026-07-14T23:00:00Z",
+    "2026-07-14T22:59:59Z",
+  ));
+
+Deno.test("AC3: today starts at midnight in America/Los_Angeles", () =>
+  assertMidnight(
+    "America/Los_Angeles",
+    "2026-12-23T02:00:00Z",
+    "2026-12-22T08:00:00Z",
+    "2026-12-22T07:59:59Z",
+  ));
+
+Deno.test("AC3: today starts at midnight in Asia/Kolkata", () =>
+  assertMidnight(
+    "Asia/Kolkata",
+    "2026-12-21T20:00:00Z",
+    "2026-12-21T18:30:00Z",
+    "2026-12-21T18:29:59Z",
+  ));
 
 Deno.test("AC4: no issues today gives no items", async () => {
   const { swamp, calls } = lab([
@@ -277,29 +284,36 @@ Deno.test("AC6: nothing is said when the search reaches yesterday, or the Lab ho
 const UNREAD =
   "#101 Issue 101: bug, open; its assignees and comments could not be read";
 
-for (
-  const [name, reply] of Object.entries<Reply | "hang">({
-    "fails": { ok: false, why: "failed" },
-    "never answers": "hang",
-    "is not JSON": { ok: true, stdout: "oops" },
-    "has another shape": ok({ number: 101, assignees: "bob" }),
-    "is about another issue": ok(full({ number: 7 })),
-  })
-) {
-  Deno.test(`AC7: an issue whose details ${name === "fails" ? "fail" : name} is still listed`, async () => {
-    const { swamp } = lab([{ number: 102 }, { number: 101 }, {
-      number: 100,
-    }, OLDER], { "issue get 101 --json": reply });
-    const items = await ask(swamp, { limitMs: 200 });
-    assertEquals(texts(items), [
-      "#102 Issue 102: bug, open, unassigned, no comments",
-      UNREAD,
-      "#100 Issue 100: bug, open, unassigned, no comments",
-    ]);
-    assert(items[1].kind === "issue");
-    assertEquals([items[1].assignees, items[1].comments], [null, null]);
-  });
+/** Issue 101 is listed without details, and the ones around it in full. */
+async function assertStillListed(reply: Reply | "hang") {
+  const { swamp } = lab(
+    [{ number: 102 }, { number: 101 }, { number: 100 }, OLDER],
+    { "issue get 101 --json": reply },
+  );
+  const items = await ask(swamp, { limitMs: 200 });
+  assertEquals(texts(items), [
+    "#102 Issue 102: bug, open, unassigned, no comments",
+    UNREAD,
+    "#100 Issue 100: bug, open, unassigned, no comments",
+  ]);
+  assert(items[1].kind === "issue");
+  assertEquals([items[1].assignees, items[1].comments], [null, null]);
 }
+
+Deno.test("AC7: an issue whose details fail is still listed", () =>
+  assertStillListed({ ok: false, why: "failed" }));
+
+Deno.test("AC7: an issue whose details never answers is still listed", () =>
+  assertStillListed("hang"));
+
+Deno.test("AC7: an issue whose details is not JSON is still listed", () =>
+  assertStillListed({ ok: true, stdout: "oops" }));
+
+Deno.test("AC7: an issue whose details has another shape is still listed", () =>
+  assertStillListed(ok({ number: 101, assignees: "bob" })));
+
+Deno.test("AC7: an issue whose details is about another issue is still listed", () =>
+  assertStillListed(ok(full({ number: 7 }))));
 
 Deno.test("many issues are looked up six at a time and keep their order", async () => {
   const issues = Array.from({ length: 25 }, (_, i) => ({ number: 125 - i }));
